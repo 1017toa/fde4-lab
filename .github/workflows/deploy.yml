@@ -29,15 +29,17 @@ jobs:
       - uses: appleboy/ssh-action@v1
         env:
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+          PUBLIC_HOST: ${{ secrets.SSH_HOST }}   # Agent Card url 에 실제 서버 주소가 들어가게
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: REPO_URL
+          envs: REPO_URL,PUBLIC_HOST
           script: |
             set -e
             cd ~/fde4-lab 2>/dev/null || { git clone "$REPO_URL" ~/fde4-lab && cd ~/fde4-lab; }
             git fetch origin main && git reset --hard origin/main
+            export OPS_PUBLIC_URL="http://$PUBLIC_HOST:9001" DEV_PUBLIC_URL="http://$PUBLIC_HOST:9002"
             docker compose up -d --build
             # 배포 확인 · Agent Card 2개가 열리면 성공
             for i in $(seq 1 20); do
