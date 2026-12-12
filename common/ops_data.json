@@ -1,0 +1,31 @@
+{
+  "servers": [
+    {"name": "web-1", "cpu": 23, "mem": 41, "error_rate": 0.1, "status": "OK"},
+    {"name": "api-1", "cpu": 91, "mem": 88, "error_rate": 12.4, "status": "PROBLEM", "trigger": "5xx 비율 10% 초과"},
+    {"name": "db-1", "cpu": 64, "mem": 72, "error_rate": 0.0, "status": "WARN", "trigger": "커넥션 사용률 92%"}
+  ],
+  "logs": {
+    "api-1": [
+      "2026-12-12 09:58:02 INFO  deploy finished commit=a1c9e2f",
+      "2026-12-12 10:01:15 WARN  slow query 2.8s SELECT * FROM tasks WHERE project_id=?",
+      "2026-12-12 10:02:40 ERROR ERR-5021 DB pool exhausted (max=20, waiting=57)",
+      "2026-12-12 10:02:41 ERROR ERR-5021 DB pool exhausted (max=20, waiting=61)",
+      "2026-12-12 10:03:05 ERROR 502 upstream timeout /api/tasks"
+    ],
+    "db-1": [
+      "2026-12-12 10:01:10 WARN  connections 184/200",
+      "2026-12-12 10:02:30 WARN  connections 199/200"
+    ],
+    "web-1": [
+      "2026-12-12 10:03:06 WARN  upstream api-1 returned 502"
+    ]
+  },
+  "deploys": [
+    {"at": "2026-12-11 17:20", "service": "web", "commit": "7be03d1", "result": "success"},
+    {"at": "2026-12-12 09:55", "service": "api", "commit": "a1c9e2f", "result": "success"}
+  ],
+  "commits": [
+    {"hash": "7be03d1", "author": "kim", "message": "칸반 카드 색상 변경", "files": ["frontend/Board.jsx"]},
+    {"hash": "a1c9e2f", "author": "lee", "message": "tasks 목록에 담당자 이름 붙이기", "files": ["backend/services.js"], "note": "목록 조회에서 Task마다 사용자 쿼리 1번씩 실행 (N+1)"}
+  ]
+}

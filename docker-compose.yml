@@ -1,0 +1,31 @@
+# 서버에서: docker compose up -d --build
+# ops-agent :9001 · dev-agent :9002
+# 설정은 settings.local (없으면 가짜 모델로 실행)
+services:
+  ops-agent:
+    build: .
+    command: ["python", "-m", "lab1_a2a.servers", "ops"]
+    env_file: [{path: settings.local, required: false}]
+    environment:
+      PUBLIC_URL: ${OPS_PUBLIC_URL:-}
+    ports: ["9001:9001"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9001/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  dev-agent:
+    build: .
+    command: ["python", "-m", "lab1_a2a.servers", "dev"]
+    env_file: [{path: settings.local, required: false}]
+    environment:
+      PUBLIC_URL: ${DEV_PUBLIC_URL:-}
+    ports: ["9002:9002"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9002/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -1,0 +1,25 @@
+# 복사해서 settings.local 로 저장 (git에 안 올라감)
+# fake면 키 없이 실행 (가짜 모델) · real이면 아래 3개 필요
+LLM_MODE=fake
+
+# OpenAI 호환 주소면 무엇이든 · OpenRouter · llama.cpp · vLLM · Ollama(/v1)
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_API_KEY=
+LLM_MODEL=openai/gpt-5.4-nano
+# Qwen 계열 로컬 모델이면 true (생각 모드 끄기)
+LLM_DISABLE_THINKING=false
+
+# 주인(사람) 토큰 · 이 토큰으로 보낸 요청만 쓰기 도구 사용
+# python -c "import secrets; print(secrets.token_hex(16))"
+OWNER_TOKEN=
+
+# 폭주 방지 (4강 기본값)
+MAX_TURNS=50
+RATE_PER_MIN=6
+MIN_GAP_SEC=5
+HUMAN_CHECK_TURNS=10
+REPEAT_RATIO=0.85
+
+# 메모리 실습
+SUMMARY_TRIGGER_TOKENS=4000
+NOTES_MAX_CHARS=1200

@@ -1,0 +1,51 @@
+# CD · main에 push되면 테스트 → 통과하면 서버 배포 (4강 l1-gha-wf)
+# 필요한 Secrets 3개: SSH_PRIVATE_KEY · SSH_HOST · SSH_USER
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+        env:
+          LLM_MODE: fake
+
+  deploy:
+    needs: test            # 테스트 실패하면 배포 안 함
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: REPO_URL
+          script: |
+            set -e
+            cd ~/fde4-lab 2>/dev/null || { git clone "$REPO_URL" ~/fde4-lab && cd ~/fde4-lab; }
+            git fetch origin main && git reset --hard origin/main
+            docker compose up -d --build
+            # 배포 확인 · Agent Card 2개가 열리면 성공
+            for i in $(seq 1 20); do
+              if curl -fsS http://localhost:9001/.well-known/agent-card.json >/dev/null && \
+                 curl -fsS http://localhost:9002/.well-known/agent-card.json >/dev/null; then
+                echo "deploy ok"; exit 0
+              fi
+              sleep 3
+            done
+            docker compose logs --tail 50
+            exit 1

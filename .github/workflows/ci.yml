@@ -1,0 +1,19 @@
+# CI · push · PR마다 테스트 (키 없이 가짜 모델로)
+name: CI
+on:
+  push:
+    branches-ignore: [main]   # main은 deploy.yml이 테스트까지 함
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+        env:
+          LLM_MODE: fake
