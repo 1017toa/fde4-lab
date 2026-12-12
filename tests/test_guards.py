@@ -43,3 +43,8 @@ def test_rate_limiter():
     now[0] = 1; rl.wait()     # 간격 5초 → 4초 대기 → t=5
     now[0] = 6; rl.wait()     # 간격 4초 대기(t=10) + 분당 2개 초과 → t=60까지 50초
     assert slept == [4, 4, 50]
+
+
+def test_intentionally_broken():
+    """실습 02 해 볼 것 1: 테스트가 깨지면 deploy job 이 돌지 않는지 확인 (바로 되돌림)"""
+    assert 1 == 2
