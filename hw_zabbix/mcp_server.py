@@ -32,7 +32,8 @@ def _j(x) -> str:
 
 
 def _ts(clock) -> str:
-    return time.strftime("%m-%d %H:%M", time.localtime(int(clock)))
+    """한국 시각 (컨테이너는 UTC · slim 이미지라 tzdata 없이 +9 고정)"""
+    return time.strftime("%m-%d %H:%M", time.gmtime(int(clock) + 9 * 3600)) + " KST"
 
 
 def _hostid(host: str) -> str:
