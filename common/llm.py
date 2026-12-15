@@ -113,6 +113,20 @@ class FakeOpsLLM(BaseChatModel):
         if "rollback" in t and re.search(r"(롤백|되돌려)", user):
             commit = (re.search(r"[0-9a-f]{7}", user) or [None])[0]
             return "rollback", {"service": "api", "to_commit": commit or "7be03d1"}
+        # 숙제(hw_zabbix) MCP 도구 · 도구 이름이 있을 때만 (ops/dev agent 에는 영향 없음)
+        host = (re.search(r"(chwijung-ec2|tencent-lighthouse|chwimong-web)", user) or [None])[0]
+        if "metric_trend" in t and re.search(r"(추이|언제부터|흐름)", user):
+            return "metric_trend", {"host": host or "chwijung-ec2"}
+        if "web_checks" in t and re.search(r"(접속|응답|사이트|웹)", user):
+            return "web_checks", {}
+        if "backend_errors" in t and re.search(r"(에러|오류|로그)", user):
+            return "backend_errors", {"hours": 1}
+        if "current_problems" in t and re.search(r"(장애|문제|알람|이상)", user):
+            return "current_problems", {"host": host or ""}
+        if "host_overview" in t and re.search(r"(상태|자원|메모리|CPU|cpu|디스크|컨테이너)", user):
+            return "host_overview", {"host": host or "chwijung-ec2"}
+        if "list_hosts" in t and re.search(r"(호스트|목록)", user):
+            return "list_hosts", {}
         if "remember" in t and re.search(r"기억해", user):
             return "remember", {"fact": user.replace("기억해", "").strip(" .줘")}
         if "recall" in t and re.search(r"(기억|뭐였|지난번)", user):

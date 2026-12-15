@@ -20,6 +20,7 @@ GitHub Actions · push → 테스트 → main이면 서버 배포 (docker compos
 | `lab2_cicd/` | 04 · 실습 02 Agentic CI/CD | 폭주 방지 6가지(`guards.py`) · Agent끼리 대화(`talk.py`) · 배포 워크플로 |
 | `lab3_memory/` | 07 · 실습 03 메모리 | create_agent + checkpointer + store + SummarizationMiddleware + Scratchpad · VectorDB 함정 |
 | `common/` | | LLM 연결(진짜 / 가짜) · 운영 도구(Zabbix 대역 가짜 데이터) |
+| `hw_zabbix/` | 08 · 숙제 | 진짜 Zabbix 를 MCP 로 · zabbix-agent(A2A :9003) · 협업 설계 → [hw_zabbix/README.md](hw_zabbix/README.md) |
 | `.github/workflows/` | l1-gha-wf | `ci.yml` 테스트 · `deploy.yml` 테스트 → SSH 배포 |
 
 **키 없이 전부 돌아감.** `LLM_MODE=fake`(기본값)면 규칙으로 답하는 가짜 모델이 도구까지 부름.

@@ -29,3 +29,39 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+
+  # ── 4강 숙제 · Zabbix MCP + zabbix-agent (hw_zabbix) ─────────────────────
+  # 바깥에 포트를 열지 않음. zabbix-agent 만 서버 자신(127.0.0.1)에서 A2A 로 부를 수 있음
+  # 설정(ZABBIX_URL · ZABBIX_TOKEN · OPS_*)은 서버의 settings.local 에만
+  zabbix-mcp:
+    build: .
+    command: ["python", "-m", "hw_zabbix.mcp_server"]
+    env_file: [{path: settings.local, required: false}]
+    extra_hosts: ["host.docker.internal:host-gateway"]   # 같은 서버의 Zabbix 웹(API) :8080
+    restart: unless-stopped
+    mem_limit: 256m
+
+  ops-logs:
+    build: .
+    command: ["python", "-m", "hw_zabbix.ops_logs"]
+    env_file: [{path: settings.local, required: false}]
+    restart: unless-stopped
+    mem_limit: 256m
+
+  zabbix-agent:
+    build: .
+    command: ["python", "-m", "lab1_a2a.servers", "zabbix"]
+    env_file: [{path: settings.local, required: false}]
+    environment:
+      HOST: 0.0.0.0
+      ZABBIX_MCP_URL: http://zabbix-mcp:8765/mcp
+      OPS_LOGS_MCP_URL: http://ops-logs:8766/mcp
+    ports: ["127.0.0.1:9003:9003"]
+    depends_on: [zabbix-mcp, ops-logs]
+    restart: unless-stopped
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9003/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
